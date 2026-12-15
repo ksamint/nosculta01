@@ -1,0 +1,5 @@
+base = box(8,4,0.4, at=(0,0,0.2)) | color(0.15,0.29,0.39) | group("Frame")
+left = box(0.4,0.4,3, at=(-3,0,1.9)) | color(0.19,0.61,0.57) | group("Frame")
+right = box(0.4,0.4,3, at=(3,0,1.9)) | color(0.19,0.61,0.57) | group("Frame")
+beam = box(7,0.6,0.4, at=(0,0,3.6)) | color(0.15,0.29,0.39) | group("Frame")
+sensor = sphere(0.8) | move(0,0,2.6) | color(0.96,0.56,0.2) | group("Sensor")

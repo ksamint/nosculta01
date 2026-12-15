@@ -1,0 +1,16 @@
+<canvas wx:if="{{!fallback}}" id="model" type="webgl" disable-scroll="{{true}}"
+  bindtouchstart="start" catchtouchmove="move" bindtouchend="end" bindtouchcancel="cancel" />
+<view wx:else class="map">
+  <view wx:for="{{pins}}" wx:key="id" class="pin" hidden="{{!item.visible}}"
+    style="left: {{item.x}}%; top: {{item.y}}%" data-id="{{item.id}}" bindtap="pick">{{item.name}}</view>
+</view>
+<view class="panel">
+  <text>{{fallback ? 'Front view · tap a part' : 'Drag to rotate · pinch to zoom · tap a dot'}}</text>
+  <view class="title">{{selection || 'Assembly'}}</view>
+  <view class="row">
+    <button wx:for="{{groups}}" wx:key="name" size="mini" class="{{item.visible ? 'active' : ''}}"
+      data-index="{{index}}" bindtap="toggle">{{item.name}}</button>
+    <button wx:if="{{!fallback}}" size="mini" bindtap="play">{{playing ? 'Pause' : 'Play'}}</button>
+    <button size="mini" bindtap="reset">Reset</button>
+  </view>
+</view>
