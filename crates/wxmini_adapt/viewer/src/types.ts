@@ -50,6 +50,8 @@ export interface Options {
   width: number;
   height: number;
   pixelRatio?: number;
+  /** Opt in to switching meshes during gestures and playback. Low detail may omit parts. */
+  lowDetailOnMotion?: boolean;
   decodeBase64: (base64: string) => ArrayBuffer;
   onFallback: (reason: Error) => void;
   onSelect?: (id: string) => void;

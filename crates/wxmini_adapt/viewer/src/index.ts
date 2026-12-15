@@ -19,6 +19,7 @@ function gesture(touches: readonly Touch[]) {
 export function createViewer(options: Options): Viewer | null {
   const { canvas, scene, onTick, onSelect, onFallback } = options;
   const { center, scale } = scene;
+  const { lowDetailOnMotion = false } = options;
   let { width, height, pixelRatio = 1 } = options;
   let dpr = 1;
   let renderer: ReturnType<typeof createRenderer> | undefined;
@@ -138,7 +139,10 @@ export function createViewer(options: Options): Viewer | null {
     if (!renderer) return;
     try {
       const points = project();
-      renderer.draw(matrix, hidden, moving || playback || constrained, points, dpr);
+      // Automatic LOD swaps can remove complete parts on each drag and
+      // reintroduce them on release. A sustained slowdown is a one-way downgrade.
+      const low = constrained || (lowDetailOnMotion && (moving || playback));
+      renderer.draw(matrix, hidden, low, points, dpr);
       // Only measure frame gaps for our own clock. Host-driven updates may be sparse.
       if (moving || playback) {
         const gap = playback && onTick && delta < 300 ? delta : 0;
@@ -163,6 +167,10 @@ export function createViewer(options: Options): Viewer | null {
 
   function settle() {
     clearTimeout(timer);
+    if (!lowDetailOnMotion || constrained) {
+      moving = false;
+      return;
+    }
     if (moving && !disposed) {
       timer = setTimeout(() => {
         moving = false;
