@@ -1,0 +1,6 @@
+{
+  "projectname": "wxmini-adapt",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "setting": { "es6": false, "minified": false }
+}
