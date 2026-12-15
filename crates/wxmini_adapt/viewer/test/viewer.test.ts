@@ -77,7 +77,7 @@ function fixture() {
 
 test("DPR, lazy visibility, gesture coalescing, settling, cache and disposal", async () => {
   const { options, canvas, frames, draw, stats, errors, resources } = fixture();
-  const viewer = createViewer(options)!;
+  const viewer = createViewer({ ...options, lowDetailOnMotion: true })!;
   assert.equal(canvas.width, 600);
   viewer.setVisible("b", false);
   assert.equal(stats.decoded, 0);
@@ -108,6 +108,30 @@ test("DPR, lazy visibility, gesture coalescing, settling, cache and disposal", a
   assert.equal(resources.size, 0);
   assert.equal(frames.size, 0);
   assert.deepEqual(errors, []);
+});
+
+test("default gestures and playback keep small parts resident across repeated releases", () => {
+  const { options, scene, canvas, frames, draw, stats, errors } = fixture();
+  // Simulate a group with one small component absent from its low buffers.
+  scene.groups[0].medium.push({ ...scene.groups[0].medium[0] });
+  const viewer = createViewer(options)!;
+  draw();
+  for (let n = 0; n < 4; n++) {
+    viewer.touchStart([{ x: 30, y: 25 }]);
+    viewer.touchMove([{ x: 80, y: 20 }]);
+    draw();
+    viewer.touchEnd([]);
+    viewer.setPlayback(true);
+    draw();
+    viewer.setPlayback(false);
+    draw();
+  }
+  assert.equal(stats.draws, 3 * 13);
+  assert.equal(stats.decoded, 6);
+  assert.equal(canvas.width, 600);
+  assert.equal(frames.size, 0);
+  assert.deepEqual(errors, []);
+  viewer.dispose();
 });
 
 test("tap selects by ID, two fingers pan, hidden markers cannot be picked", () => {
